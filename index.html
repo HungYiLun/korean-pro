@@ -1,0 +1,1951 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한국어 Pro — 韓語學習工具</title>
+<style>
+:root {
+  --primary: #E84393;
+  --primary-light: #FF6EB4;
+  --primary-dark: #C02070;
+  --secondary: #5B6CF9;
+  --accent: #FFB347;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --bg: #F7F8FC;
+  --card: #FFFFFF;
+  --text: #1E1E2E;
+  --text-muted: #6B7280;
+  --border: #E5E7EB;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, 'Segoe UI', 'Noto Sans TC', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* NAV */
+.navbar {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  padding: 0 24px;
+  position: sticky; top: 0; z-index: 100;
+  box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+}
+.nav-inner {
+  display: flex; align-items: center; gap: 8px;
+  max-width: 1200px; margin: 0 auto;
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-logo {
+  font-size: 22px; font-weight: 800; color: white;
+  padding: 16px 16px 16px 0;
+  white-space: nowrap;
+  background: linear-gradient(90deg, var(--primary-light), var(--accent));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.nav-tab {
+  padding: 16px 18px; color: rgba(255,255,255,0.6);
+  cursor: pointer; border-bottom: 3px solid transparent;
+  font-size: 14px; font-weight: 500; white-space: nowrap;
+  transition: all 0.2s; user-select: none;
+}
+.nav-tab:hover { color: white; }
+.nav-tab.active { color: white; border-bottom-color: var(--primary-light); }
+.nav-right {
+  margin-left: auto; display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+}
+.streak-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,0.1); border-radius: 20px;
+  padding: 6px 12px; color: var(--accent); font-weight: 700; font-size: 13px;
+  white-space: nowrap;
+}
+.xp-badge {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(255,255,255,0.1); border-radius: 20px;
+  padding: 6px 12px; color: #a78bfa; font-weight: 700; font-size: 13px;
+  white-space: nowrap;
+}
+
+/* MAIN LAYOUT */
+.main { max-width: 1200px; margin: 0 auto; padding: 24px 16px; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 24px;
+}
+.card-title {
+  font-size: 18px; font-weight: 700; margin-bottom: 16px;
+  color: var(--text);
+}
+
+/* GRID */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+@media (max-width: 768px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+}
+
+/* BUTTONS */
+.btn {
+  padding: 10px 20px; border-radius: 10px; border: none;
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; display: inline-flex; align-items: center; gap: 6px;
+}
+.btn-primary { background: var(--primary); color: white; }
+.btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+.btn-secondary { background: var(--secondary); color: white; }
+.btn-secondary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.btn-success { background: var(--success); color: white; }
+.btn-warning { background: var(--warning); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+.btn-outline {
+  background: transparent; border: 2px solid var(--border);
+  color: var(--text-muted);
+}
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+.btn-lg { padding: 14px 28px; font-size: 16px; border-radius: 12px; }
+.btn-sm { padding: 6px 14px; font-size: 13px; border-radius: 8px; }
+
+/* ==========================================
+   DASHBOARD
+   ========================================== */
+.dashboard-header {
+  background: linear-gradient(135deg, #E84393 0%, #5B6CF9 100%);
+  border-radius: var(--radius); padding: 32px; margin-bottom: 24px; color: white;
+  position: relative; overflow: hidden;
+}
+.dashboard-header::before {
+  content: '한'; position: absolute; right: -20px; top: -30px;
+  font-size: 160px; opacity: 0.08; font-weight: 900;
+}
+.dashboard-header h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+.dashboard-header p { font-size: 15px; opacity: 0.85; }
+.level-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(255,255,255,0.2); border-radius: 30px;
+  padding: 6px 16px; font-weight: 700; font-size: 14px; margin-top: 12px;
+}
+
+.xp-bar-wrap { margin-top: 16px; }
+.xp-bar-label { font-size: 12px; opacity: 0.8; margin-bottom: 6px;
+  display: flex; justify-content: space-between; }
+.xp-bar-bg {
+  height: 8px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden;
+}
+.xp-bar-fill {
+  height: 100%; background: white; border-radius: 10px;
+  transition: width 0.6s cubic-bezier(.4,0,.2,1);
+}
+
+.stat-card {
+  background: var(--card); border-radius: var(--radius);
+  box-shadow: var(--shadow); padding: 20px;
+  display: flex; align-items: center; gap: 16px;
+}
+.stat-icon {
+  width: 52px; height: 52px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.stat-val { font-size: 26px; font-weight: 800; color: var(--text); }
+.stat-label { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
+/* Streak calendar */
+.streak-grid {
+  display: flex; gap: 4px; flex-wrap: wrap; margin-top: 12px;
+}
+.streak-day {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600;
+}
+.streak-day.done { background: var(--primary); color: white; }
+.streak-day.today { background: var(--primary-dark); color: white; ring: 2px solid var(--primary); }
+.streak-day.missed { background: var(--border); color: var(--text-muted); }
+.streak-day.future { background: #F3F4F6; color: #D1D5DB; }
+
+/* Achievements */
+.achievement {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px; border-radius: 10px; background: #F9FAFB;
+  border: 2px solid var(--border); transition: all 0.2s;
+}
+.achievement.unlocked { border-color: var(--accent); background: #FFFBEB; }
+.achievement-icon { font-size: 28px; }
+.achievement-name { font-size: 14px; font-weight: 600; }
+.achievement-desc { font-size: 12px; color: var(--text-muted); }
+.achievement.locked .achievement-icon { filter: grayscale(1) opacity(0.4); }
+.achievement.locked .achievement-name { color: var(--text-muted); }
+
+/* Today's tasks */
+.today-task {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px; border-radius: 10px; border: 2px solid var(--border);
+  cursor: pointer; transition: all 0.2s; margin-bottom: 10px;
+}
+.today-task:hover { border-color: var(--primary); transform: translateX(4px); }
+.today-task.done { border-color: var(--success); background: #F0FDF4; }
+.task-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--primary); flex-shrink: 0;
+}
+.today-task.done .task-dot { background: var(--success); }
+
+/* ==========================================
+   VOCABULARY
+   ========================================== */
+.vocab-progress-bar {
+  height: 6px; background: var(--border); border-radius: 10px;
+  margin-bottom: 24px; overflow: hidden;
+}
+.vocab-progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-radius: 10px; transition: width 0.4s;
+}
+
+/* Flashcard */
+.flashcard-scene {
+  width: 100%; max-width: 520px; margin: 0 auto;
+  perspective: 1200px;
+}
+.flashcard {
+  width: 100%; aspect-ratio: 5/3; position: relative;
+  transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+  cursor: pointer;
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flashcard-face {
+  position: absolute; inset: 0; border-radius: 20px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 32px; box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+}
+.flashcard-front {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  color: white;
+}
+.flashcard-back {
+  background: linear-gradient(135deg, #fff 0%, #fdf0f7 100%);
+  transform: rotateY(180deg);
+}
+.card-korean {
+  font-size: 52px; font-weight: 700; margin-bottom: 12px;
+  letter-spacing: 2px;
+}
+.card-romanji { font-size: 18px; color: rgba(255,255,255,0.6); }
+.card-category {
+  position: absolute; top: 16px; right: 16px;
+  font-size: 11px; background: rgba(255,255,255,0.15);
+  padding: 4px 10px; border-radius: 20px; color: rgba(255,255,255,0.7);
+}
+.card-chinese { font-size: 32px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+.card-example { font-size: 14px; color: var(--text-muted); text-align: center; line-height: 1.6; }
+.card-example-kr { font-size: 16px; color: var(--text); font-weight: 500; }
+.card-flip-hint {
+  position: absolute; bottom: 14px; font-size: 12px; opacity: 0.5;
+}
+
+.rating-buttons {
+  display: flex; gap: 12px; margin-top: 24px; justify-content: center;
+  flex-wrap: wrap;
+}
+.rating-btn {
+  flex: 1; min-width: 100px; max-width: 160px;
+  padding: 14px; border-radius: 12px; border: none;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.rating-btn span { font-size: 12px; opacity: 0.75; font-weight: 400; }
+.rating-again { background: #FEE2E2; color: #DC2626; }
+.rating-again:hover { background: #DC2626; color: white; transform: translateY(-2px); }
+.rating-hard { background: #FEF3C7; color: #D97706; }
+.rating-hard:hover { background: #D97706; color: white; transform: translateY(-2px); }
+.rating-good { background: #D1FAE5; color: #059669; }
+.rating-good:hover { background: #059669; color: white; transform: translateY(-2px); }
+
+.vocab-controls {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px; flex-wrap: wrap; gap: 12px;
+}
+.filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-pill {
+  padding: 6px 14px; border-radius: 20px; border: 2px solid var(--border);
+  font-size: 13px; cursor: pointer; transition: all 0.2s; background: white;
+}
+.filter-pill.active { border-color: var(--primary); background: var(--primary); color: white; }
+
+.vocab-info {
+  text-align: center; margin: 12px 0;
+  color: var(--text-muted); font-size: 13px;
+}
+.vocab-counter { font-size: 15px; font-weight: 700; color: var(--text); }
+
+.vocab-list { margin-top: 32px; }
+.vocab-table { width: 100%; border-collapse: collapse; }
+.vocab-table th {
+  text-align: left; padding: 10px 12px; font-size: 12px; text-transform: uppercase;
+  letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 2px solid var(--border);
+}
+.vocab-table td { padding: 12px; border-bottom: 1px solid var(--border); }
+.vocab-table tr:hover td { background: #FDF2F8; }
+.mastery-dot {
+  display: inline-block; width: 10px; height: 10px; border-radius: 50%;
+}
+.mastery-known { background: var(--success); }
+.mastery-fuzzy { background: var(--warning); }
+.mastery-unknown { background: var(--danger); }
+.mastery-new { background: var(--border); }
+
+/* ==========================================
+   PRONUNCIATION
+   ========================================== */
+.pronunciation-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px; margin-top: 8px;
+}
+.pron-card {
+  background: white; border-radius: 14px; padding: 20px;
+  box-shadow: var(--shadow); border: 2px solid transparent;
+  transition: all 0.2s; cursor: pointer;
+}
+.pron-card:hover { border-color: var(--primary); transform: translateY(-3px); }
+.pron-card.playing { border-color: var(--primary); background: #FDF2F8; }
+.pron-korean { font-size: 28px; font-weight: 700; margin-bottom: 4px; }
+.pron-romanji { font-size: 13px; color: var(--text-muted); margin-bottom: 6px; }
+.pron-chinese { font-size: 15px; font-weight: 600; color: var(--primary); }
+.pron-play-btn {
+  display: flex; align-items: center; gap: 6px; margin-top: 12px;
+  font-size: 12px; color: var(--secondary); font-weight: 600;
+}
+.sound-wave {
+  display: flex; align-items: center; gap: 2px; height: 20px;
+}
+.sound-bar {
+  width: 3px; background: var(--primary); border-radius: 2px;
+  animation: soundWave 0.8s infinite ease-in-out;
+}
+.sound-bar:nth-child(2) { animation-delay: 0.1s; }
+.sound-bar:nth-child(3) { animation-delay: 0.2s; }
+.sound-bar:nth-child(4) { animation-delay: 0.15s; }
+.sound-bar:nth-child(5) { animation-delay: 0.05s; }
+@keyframes soundWave {
+  0%, 100% { height: 4px; }
+  50% { height: 16px; }
+}
+.pron-section-title {
+  font-size: 13px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--text-muted); margin: 24px 0 12px;
+}
+
+/* ==========================================
+   GRAMMAR
+   ========================================== */
+.grammar-pattern-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+.grammar-pattern-btn {
+  padding: 16px 20px; border-radius: 12px; border: 2px solid var(--border);
+  background: white; text-align: left; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.grammar-pattern-btn:hover { border-color: var(--primary); }
+.grammar-pattern-btn.active { border-color: var(--primary); background: #FDF2F8; }
+.pattern-tag {
+  font-size: 16px; font-weight: 700; color: var(--primary); font-family: monospace;
+}
+.pattern-meaning { font-size: 14px; color: var(--text-muted); margin-top: 3px; }
+.pattern-badge {
+  font-size: 11px; padding: 4px 10px; border-radius: 20px; font-weight: 600;
+  background: var(--secondary); color: white; white-space: nowrap;
+}
+
+.grammar-detail { display: none; }
+.grammar-detail.show { display: block; }
+.grammar-explain {
+  background: linear-gradient(135deg, #EEF2FF 0%, #F5F3FF 100%);
+  border-radius: 12px; padding: 20px; margin-bottom: 20px;
+  border-left: 4px solid var(--secondary);
+}
+.grammar-examples { margin: 16px 0; }
+.grammar-ex-item {
+  padding: 12px 16px; border-radius: 10px; margin-bottom: 8px;
+  background: white; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.grammar-ex-kr { font-size: 15px; font-weight: 500; }
+.grammar-ex-zh { font-size: 14px; color: var(--text-muted); }
+
+/* Exercise */
+.exercise-box {
+  background: white; border-radius: 14px; padding: 24px;
+  box-shadow: var(--shadow); border: 2px solid var(--border);
+}
+.exercise-title { font-size: 14px; font-weight: 700; color: var(--secondary); margin-bottom: 16px; }
+.exercise-sentence { font-size: 20px; font-weight: 600; margin-bottom: 16px; line-height: 1.8; }
+.fill-blank {
+  display: inline-block;
+  border-bottom: 3px solid var(--primary); min-width: 80px;
+  padding: 0 8px; margin: 0 4px;
+}
+.fill-input {
+  border: none; border-bottom: 3px solid var(--primary);
+  font-size: 20px; font-weight: 600; min-width: 80px;
+  padding: 0 8px; outline: none; background: #FDF2F8;
+  border-radius: 4px 4px 0 0; color: var(--primary);
+  font-family: inherit;
+}
+.fill-input.correct { border-bottom-color: var(--success); background: #F0FDF4; color: var(--success); }
+.fill-input.wrong { border-bottom-color: var(--danger); background: #FEF2F2; color: var(--danger); }
+
+.exercise-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+.exercise-feedback {
+  padding: 10px 16px; border-radius: 8px; font-size: 14px; font-weight: 600;
+  margin-top: 12px; display: none;
+}
+.exercise-feedback.show { display: block; }
+.exercise-feedback.correct { background: #D1FAE5; color: #065F46; }
+.exercise-feedback.wrong { background: #FEE2E2; color: #991B1B; }
+
+/* Reorder exercise */
+.reorder-container { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; min-height: 50px; }
+.reorder-word {
+  padding: 8px 14px; border-radius: 8px; background: var(--secondary);
+  color: white; font-size: 15px; font-weight: 600; cursor: grab;
+  user-select: none; transition: all 0.2s;
+}
+.reorder-word:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.reorder-word.dragging { opacity: 0.5; }
+.reorder-answer-zone {
+  min-height: 50px; border: 2px dashed var(--border); border-radius: 10px;
+  display: flex; flex-wrap: wrap; gap: 8px; padding: 10px;
+  align-items: center; margin: 16px 0;
+}
+.reorder-answer-zone .reorder-word { background: var(--primary); cursor: grab; }
+
+/* ==========================================
+   LISTENING / READING
+   ========================================== */
+.dialogue-selector { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+.dialogue-card-btn {
+  flex: 1; min-width: 160px; padding: 16px; border-radius: 14px;
+  border: 2px solid var(--border); background: white; cursor: pointer;
+  transition: all 0.2s; text-align: left;
+}
+.dialogue-card-btn:hover { border-color: var(--primary); transform: translateY(-2px); }
+.dialogue-card-btn.active { border-color: var(--primary); background: #FDF2F8; }
+.dialogue-level {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  padding: 3px 8px; border-radius: 6px; margin-bottom: 6px;
+}
+.level-a1 { background: #D1FAE5; color: #065F46; }
+.level-a2 { background: #DBEAFE; color: #1E40AF; }
+.level-b1 { background: #FEF3C7; color: #92400E; }
+.dialogue-card-title { font-size: 14px; font-weight: 700; }
+.dialogue-card-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+.dialogue-controls {
+  display: flex; gap: 10px; align-items: center; margin-bottom: 20px; flex-wrap: wrap;
+}
+.toggle-btn {
+  padding: 8px 16px; border-radius: 8px; border: 2px solid var(--border);
+  background: white; font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; display: flex; align-items: center; gap: 6px;
+}
+.toggle-btn.on { border-color: var(--primary); background: var(--primary); color: white; }
+
+.dialogue-lines { display: flex; flex-direction: column; gap: 16px; }
+.dialogue-line { display: flex; gap: 12px; align-items: flex-start; }
+.dialogue-line.right { flex-direction: row-reverse; }
+.speaker-avatar {
+  width: 38px; height: 38px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0; font-weight: 700;
+}
+.dialogue-bubble {
+  max-width: 70%; padding: 14px 18px; border-radius: 18px;
+  background: white; box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  border: 1px solid var(--border);
+}
+.dialogue-line.right .dialogue-bubble {
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: white; border: none;
+}
+.bubble-text { font-size: 17px; font-weight: 500; line-height: 1.6; }
+.bubble-translation { font-size: 13px; margin-top: 6px; color: var(--text-muted); }
+.dialogue-line.right .bubble-translation { color: rgba(255,255,255,0.75); }
+.bubble-speaker { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.clickable-word {
+  cursor: pointer; padding: 0 1px; border-radius: 3px;
+  transition: all 0.15s; position: relative;
+}
+.clickable-word:hover { background: rgba(232,67,147,0.2); color: var(--primary); }
+.word-tooltip {
+  position: fixed; background: #1E1E2E; color: white;
+  padding: 8px 12px; border-radius: 8px; font-size: 13px; z-index: 999;
+  pointer-events: none; opacity: 0; transition: opacity 0.15s;
+  white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+.word-tooltip.show { opacity: 1; }
+.word-tooltip .tooltip-kr { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.word-tooltip .tooltip-zh { font-size: 13px; color: #FFB347; }
+
+.play-line-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--secondary); font-size: 16px; padding: 4px;
+  transition: all 0.2s;
+}
+.play-line-btn:hover { transform: scale(1.2); color: var(--primary); }
+
+/* ==========================================
+   GAMIFICATION POPUPS
+   ========================================== */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+  background: #1E1E2E; color: white; padding: 14px 20px;
+  border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  display: flex; align-items: center; gap: 10px;
+  transform: translateY(100px); opacity: 0;
+  transition: all 0.35s cubic-bezier(.4,0,.2,1);
+  max-width: 320px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 24px; }
+.toast-content .toast-title { font-size: 14px; font-weight: 700; }
+.toast-content .toast-sub { font-size: 12px; opacity: 0.7; margin-top: 2px; }
+
+.xp-popup {
+  position: fixed; pointer-events: none; z-index: 999;
+  font-size: 20px; font-weight: 800; color: var(--accent);
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  animation: xpFloat 1.2s ease-out forwards;
+}
+@keyframes xpFloat {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-60px) scale(1.4); }
+}
+
+/* ==========================================
+   MISC
+   ========================================== */
+.section-header {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 24px;
+}
+.section-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+}
+.section-title { font-size: 22px; font-weight: 800; }
+.section-sub { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+
+.empty-state {
+  text-align: center; padding: 48px; color: var(--text-muted);
+}
+.empty-state .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+.tabs-sub { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+.tab-sub {
+  padding: 8px 18px; border-radius: 20px; cursor: pointer;
+  font-size: 14px; font-weight: 600; transition: all 0.2s;
+  background: var(--border); color: var(--text-muted);
+}
+.tab-sub.active { background: var(--primary); color: white; }
+
+.confetti-wrap { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
+.confetti-piece {
+  position: absolute; width: 10px; height: 10px;
+  animation: confettiFall 2s ease-out forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+progress-ring { display: block; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">한국어 Pro</div>
+    <div class="nav-tab active" onclick="switchTab('dashboard')">🏠 儀表板</div>
+    <div class="nav-tab" onclick="switchTab('vocab')">📖 單字</div>
+    <div class="nav-tab" onclick="switchTab('pronunciation')">🔊 發音</div>
+    <div class="nav-tab" onclick="switchTab('grammar')">✏️ 文法</div>
+    <div class="nav-tab" onclick="switchTab('reading')">🎧 聽讀</div>
+    <div class="nav-right">
+      <div class="streak-badge" id="navStreak">🔥 0天</div>
+      <div class="xp-badge" id="navXP">⭐ 0 XP</div>
+    </div>
+  </div>
+</nav>
+
+<div class="main">
+
+<!-- =================== DASHBOARD =================== -->
+<div id="section-dashboard" class="section active">
+  <div class="dashboard-header">
+    <h1>歡迎回來！👋</h1>
+    <p>持續學習，每天進步一點點</p>
+    <div class="level-badge">
+      <span id="dash-level-icon">🌱</span>
+      <span id="dash-level-text">等級 1 — 初學者</span>
+    </div>
+    <div class="xp-bar-wrap">
+      <div class="xp-bar-label">
+        <span id="dash-xp-label">0 / 100 XP</span>
+        <span id="dash-xp-pct">0%</span>
+      </div>
+      <div class="xp-bar-bg"><div class="xp-bar-fill" id="dash-xp-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="grid-4" style="margin-bottom:24px">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FDF2F8">🔥</div>
+      <div><div class="stat-val" id="stat-streak">0</div><div class="stat-label">連續學習天數</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#EEF2FF">📖</div>
+      <div><div class="stat-val" id="stat-vocab">0</div><div class="stat-label">已學單字數</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#F0FDF4">✅</div>
+      <div><div class="stat-val" id="stat-today">0</div><div class="stat-label">今日複習數</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#FFFBEB">⭐</div>
+      <div><div class="stat-val" id="stat-xp">0</div><div class="stat-label">總經驗值</div></div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="card">
+      <div class="card-title">📅 本週學習記錄</div>
+      <div class="streak-grid" id="streakGrid"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 今日任務</div>
+      <div id="todayTasks"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏆 成就系統</div>
+    <div class="grid-3" id="achievementGrid"></div>
+  </div>
+</div>
+
+<!-- =================== VOCABULARY =================== -->
+<div id="section-vocab" class="section">
+  <div class="section-header">
+    <div class="section-icon" style="background:#FDF2F8">📖</div>
+    <div>
+      <div class="section-title">單字學習</div>
+      <div class="section-sub">間隔重複系統 (SRS) — 根據你的熟悉度智慧排程複習</div>
+    </div>
+  </div>
+
+  <div class="tabs-sub">
+    <div class="tab-sub active" onclick="switchVocabTab('study')">🎴 複習模式</div>
+    <div class="tab-sub" onclick="switchVocabTab('browse')">📋 單字表</div>
+  </div>
+
+  <!-- STUDY MODE -->
+  <div id="vocab-study">
+    <div class="vocab-controls">
+      <div class="filter-pills" id="categoryFilters"></div>
+      <div style="font-size:13px; color:var(--text-muted)">
+        待複習: <strong id="dueCount">0</strong> 張
+      </div>
+    </div>
+
+    <div class="vocab-progress-bar">
+      <div class="vocab-progress-fill" id="vocabProgressBar" style="width:0%"></div>
+    </div>
+
+    <div id="vocabStudyArea">
+      <div class="flashcard-scene" id="flashcardScene">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="flashcard-face flashcard-front">
+            <div class="card-category" id="cardCategory">—</div>
+            <div class="card-korean" id="cardKorean">—</div>
+            <div class="card-romanji" id="cardRomanji">—</div>
+            <div class="card-flip-hint">點擊翻面查看答案 👆</div>
+          </div>
+          <div class="flashcard-face flashcard-back">
+            <div class="card-chinese" id="cardChinese">—</div>
+            <div class="card-example">
+              <div class="card-example-kr" id="cardExampleKr">—</div>
+              <div id="cardExampleZh" style="margin-top:4px; font-size:13px; color:#9CA3AF">—</div>
+            </div>
+            <div class="card-flip-hint" style="color:var(--text-muted)">評分並進入下一張 👇</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="vocab-info">
+        <span class="vocab-counter" id="vocabCounter">0 / 0</span>
+        <span id="vocabProgressText" style="margin-left:12px">今日複習進度</span>
+      </div>
+
+      <div class="rating-buttons" id="ratingButtons" style="display:none">
+        <button class="rating-btn rating-again" onclick="rateCard(0)">😰 不會<span>重新練習</span></button>
+        <button class="rating-btn rating-hard" onclick="rateCard(1)">🤔 模糊<span>明天再看</span></button>
+        <button class="rating-btn rating-good" onclick="rateCard(2)">😊 會了<span>延後複習</span></button>
+      </div>
+
+      <div id="vocabDoneMsg" style="display:none; text-align:center; padding:40px">
+        <div style="font-size:64px; margin-bottom:16px">🎉</div>
+        <div style="font-size:22px; font-weight:800; margin-bottom:8px">今日複習完成！</div>
+        <div style="color:var(--text-muted); margin-bottom:24px">你已完成今日所有待複習單字</div>
+        <button class="btn btn-primary btn-lg" onclick="startStudySession()">繼續練習</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BROWSE MODE -->
+  <div id="vocab-browse" style="display:none">
+    <div style="margin-bottom:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+      <input type="text" id="vocabSearch" placeholder="搜尋單字..."
+        style="flex:1; min-width:200px; padding:10px 16px; border-radius:10px; border:2px solid var(--border); font-size:14px; outline:none"
+        oninput="filterVocabList()">
+      <div class="filter-pills" id="browseFilters"></div>
+    </div>
+    <div class="card" style="overflow:auto">
+      <table class="vocab-table">
+        <thead>
+          <tr>
+            <th>韓文</th><th>讀音</th><th>中文</th><th>分類</th><th>熟悉度</th><th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="vocabTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PRONUNCIATION =================== -->
+<div id="section-pronunciation" class="section">
+  <div class="section-header">
+    <div class="section-icon" style="background:#EEF2FF">🔊</div>
+    <div>
+      <div class="section-title">發音練習</div>
+      <div class="section-sub">點擊任一單字，使用語音引擎聆聽韓語發音</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap">
+      <div style="flex:1">
+        <div style="font-size:15px; font-weight:700; margin-bottom:4px">試聽輸入</div>
+        <input type="text" id="pronInput" placeholder="輸入任何韓文..."
+          style="width:100%; padding:12px 16px; border-radius:10px; border:2px solid var(--border); font-size:18px; outline:none; font-family:inherit"
+          onkeydown="if(event.key==='Enter') speakInput()">
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="speakInput()" style="margin-top:20px">
+        🔊 播放
+      </button>
+    </div>
+  </div>
+
+  <div id="pronSections"></div>
+</div>
+
+<!-- =================== GRAMMAR =================== -->
+<div id="section-grammar" class="section">
+  <div class="section-header">
+    <div class="section-icon" style="background:#F0FDF4">✏️</div>
+    <div>
+      <div class="section-title">文法學習</div>
+      <div class="section-sub">情境式文法教學，搭配互動練習</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div style="font-size:14px; font-weight:700; margin-bottom:12px; color:var(--text-muted)">選擇文法句型</div>
+      <div class="grammar-pattern-list" id="grammarPatternList"></div>
+    </div>
+    <div id="grammarDetail">
+      <div class="empty-state">
+        <div class="empty-icon">👈</div>
+        <div style="font-size:16px; font-weight:700; margin-bottom:8px">選擇一個文法句型</div>
+        <div>點擊左側句型開始學習</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== LISTENING / READING =================== -->
+<div id="section-reading" class="section">
+  <div class="section-header">
+    <div class="section-icon" style="background:#FFF7ED">🎧</div>
+    <div>
+      <div class="section-title">聽力 / 閱讀</div>
+      <div class="section-sub">情境對話 · 字幕切換 · 點詞翻譯</div>
+    </div>
+  </div>
+
+  <div class="dialogue-selector" id="dialogueSelector"></div>
+
+  <div class="dialogue-controls">
+    <button class="toggle-btn on" id="btnTrans" onclick="toggleTranslation()">📝 顯示中文</button>
+    <button class="toggle-btn on" id="btnClickWord" onclick="toggleClickWord()">👆 點詞翻譯</button>
+    <button class="btn btn-secondary btn-sm" onclick="playFullDialogue()">▶️ 播放全文</button>
+  </div>
+
+  <div class="card">
+    <div class="dialogue-lines" id="dialogueLines"></div>
+  </div>
+</div>
+
+</div><!-- end .main -->
+
+<!-- TOOLTIP -->
+<div class="word-tooltip" id="wordTooltip">
+  <div class="tooltip-kr" id="tooltipKr">—</div>
+  <div class="tooltip-zh" id="tooltipZh">—</div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">🎉</div>
+  <div class="toast-content">
+    <div class="toast-title" id="toastTitle">—</div>
+    <div class="toast-sub" id="toastSub">—</div>
+  </div>
+</div>
+
+<div id="confettiWrap" class="confetti-wrap"></div>
+
+<script>
+// ============================================================
+//  DATA
+// ============================================================
+const VOCABULARY = [
+  // 日常問候
+  { id:1,  korean:'안녕하세요',  romanji:'annyeonghaseyo',  chinese:'你好（正式）',  example:'안녕하세요! 처음 뵙겠습니다.',  exTrans:'你好！初次見面。',  category:'問候',  difficulty:1 },
+  { id:2,  korean:'감사합니다',  romanji:'gamsahamnida',    chinese:'謝謝（正式）',  example:'도와주셔서 감사합니다.',        exTrans:'謝謝您的幫忙。',      category:'問候',  difficulty:1 },
+  { id:3,  korean:'죄송합니다',  romanji:'joesonghamnida',  chinese:'對不起（正式）', example:'늦어서 죄송합니다.',            exTrans:'對不起，我遲到了。',  category:'問候',  difficulty:1 },
+  { id:4,  korean:'괜찮아요',    romanji:'gwaenchanayo',    chinese:'沒關係',         example:'괜찮아요, 걱정 마세요.',        exTrans:'沒關係，別擔心。',    category:'問候',  difficulty:1 },
+  { id:5,  korean:'반갑습니다',  romanji:'bangapseumnida',  chinese:'很高興認識你',   example:'반갑습니다! 잘 부탁드려요.',    exTrans:'很高興認識你！請多關照。', category:'問候', difficulty:2 },
+  { id:6,  korean:'안녕히 가세요', romanji:'annyeonghi gaseyo', chinese:'再見（送別人）', example:'내일 봐요, 안녕히 가세요!',  exTrans:'明天見，再見！',      category:'問候',  difficulty:1 },
+  { id:7,  korean:'네',           romanji:'ne',              chinese:'是/對',          example:'네, 알겠습니다.',               exTrans:'好的，我明白了。',    category:'問候',  difficulty:1 },
+  { id:8,  korean:'아니요',       romanji:'aniyo',           chinese:'不/不對',        example:'아니요, 그렇지 않아요.',        exTrans:'不，不是那樣的。',    category:'問候',  difficulty:1 },
+
+  // 食物
+  { id:9,  korean:'밥',           romanji:'bap',             chinese:'米飯',           example:'밥 먹었어요?',                  exTrans:'你吃飯了嗎？',        category:'食物',  difficulty:1 },
+  { id:10, korean:'물',           romanji:'mul',             chinese:'水',             example:'물 한 잔 주세요.',              exTrans:'請給我一杯水。',      category:'食物',  difficulty:1 },
+  { id:11, korean:'커피',         romanji:'keopi',           chinese:'咖啡',           example:'아메리카노 한 잔 주세요.',      exTrans:'請給我一杯美式咖啡。', category:'食物', difficulty:1 },
+  { id:12, korean:'김치',         romanji:'gimchi',          chinese:'泡菜',           example:'김치가 정말 맛있어요.',         exTrans:'泡菜真的很好吃。',    category:'食物',  difficulty:1 },
+  { id:13, korean:'불고기',       romanji:'bulgogi',         chinese:'烤牛肉',         example:'불고기 일 인분 주세요.',        exTrans:'請給我一份烤牛肉。',  category:'食物',  difficulty:1 },
+  { id:14, korean:'맛있어요',     romanji:'masisseoyo',      chinese:'很好吃',         example:'이 음식이 정말 맛있어요!',      exTrans:'這道菜真的很好吃！',  category:'食物',  difficulty:2 },
+  { id:15, korean:'매워요',       romanji:'maewoyo',         chinese:'辣',             example:'이거 많이 매워요?',             exTrans:'這個很辣嗎？',        category:'食物',  difficulty:2 },
+  { id:16, korean:'삼겹살',       romanji:'samgyeopsal',     chinese:'五花肉',         example:'삼겹살에 소주 어때요?',         exTrans:'五花肉配燒酒怎麼樣？', category:'食物',  difficulty:2 },
+
+  // 地點
+  { id:17, korean:'학교',         romanji:'hakgyo',          chinese:'學校',           example:'학교에 가요.',                  exTrans:'去學校。',            category:'地點',  difficulty:1 },
+  { id:18, korean:'집',           romanji:'jip',             chinese:'家',             example:'집에 가고 싶어요.',             exTrans:'想回家。',            category:'地點',  difficulty:1 },
+  { id:19, korean:'식당',         romanji:'sikdang',         chinese:'餐廳',           example:'근처에 좋은 식당 있어요?',      exTrans:'附近有好的餐廳嗎？',  category:'地點',  difficulty:1 },
+  { id:20, korean:'지하철역',     romanji:'jihacheolyeok',   chinese:'地鐵站',         example:'지하철역이 어디예요?',          exTrans:'地鐵站在哪裡？',      category:'地點',  difficulty:2 },
+  { id:21, korean:'편의점',       romanji:'pyeonuijeom',     chinese:'便利商店',       example:'편의점에서 뭐 살 거예요?',      exTrans:'要在便利商店買什麼？', category:'地點', difficulty:2 },
+
+  // 時間
+  { id:22, korean:'오늘',         romanji:'oneul',           chinese:'今天',           example:'오늘 날씨가 좋아요.',           exTrans:'今天天氣很好。',      category:'時間',  difficulty:1 },
+  { id:23, korean:'내일',         romanji:'naeil',           chinese:'明天',           example:'내일 뭐 할 거예요?',            exTrans:'明天要做什麼？',      category:'時間',  difficulty:1 },
+  { id:24, korean:'어제',         romanji:'eoje',            chinese:'昨天',           example:'어제 뭐 했어요?',               exTrans:'昨天做了什麼？',      category:'時間',  difficulty:1 },
+  { id:25, korean:'지금',         romanji:'jigeum',          chinese:'現在',           example:'지금 어디예요?',                exTrans:'現在在哪裡？',        category:'時間',  difficulty:1 },
+
+  // 情緒/感受
+  { id:26, korean:'좋아요',       romanji:'joayo',           chinese:'好/喜歡',        example:'이 노래 정말 좋아요!',          exTrans:'這首歌真的很好聽！',  category:'情緒',  difficulty:1 },
+  { id:27, korean:'싫어요',       romanji:'sileoyo',         chinese:'不喜歡/討厭',    example:'매운 것을 싫어해요.',           exTrans:'我不喜歡辣的東西。',  category:'情緒',  difficulty:2 },
+  { id:28, korean:'행복해요',     romanji:'haengbokaeyo',    chinese:'快樂/幸福',      example:'오늘 정말 행복해요!',           exTrans:'今天真的很開心！',    category:'情緒',  difficulty:2 },
+  { id:29, korean:'피곤해요',     romanji:'pigonaeyo',       chinese:'疲倦',           example:'오늘 많이 피곤해요.',           exTrans:'今天很疲倦。',        category:'情緒',  difficulty:2 },
+
+  // 購物
+  { id:30, korean:'얼마예요?',    romanji:'eolmayeyo?',      chinese:'多少錢？',       example:'이거 얼마예요?',                exTrans:'這個多少錢？',        category:'購物',  difficulty:1 },
+  { id:31, korean:'비싸요',       romanji:'bissayo',         chinese:'很貴',           example:'너무 비싸요, 깎아 주세요.',     exTrans:'太貴了，請便宜一點。', category:'購物',  difficulty:2 },
+  { id:32, korean:'주세요',       romanji:'juseyo',          chinese:'請給我',         example:'이거 두 개 주세요.',            exTrans:'請給我這個兩個。',    category:'購物',  difficulty:1 },
+
+  // 動詞/常用
+  { id:33, korean:'가다',         romanji:'gada',            chinese:'去',             example:'어디 가요?',                    exTrans:'要去哪裡？',          category:'動詞',  difficulty:1 },
+  { id:34, korean:'오다',         romanji:'oda',             chinese:'來',             example:'언제 와요?',                    exTrans:'什麼時候來？',        category:'動詞',  difficulty:1 },
+  { id:35, korean:'먹다',         romanji:'meokda',          chinese:'吃',             example:'같이 밥 먹어요.',               exTrans:'一起吃飯吧。',        category:'動詞',  difficulty:1 },
+  { id:36, korean:'마시다',       romanji:'masida',          chinese:'喝',             example:'커피 마실래요?',                exTrans:'要喝咖啡嗎？',        category:'動詞',  difficulty:1 },
+  { id:37, korean:'알다',         romanji:'alda',            chinese:'知道',           example:'혹시 알아요?',                  exTrans:'你知道嗎？',          category:'動詞',  difficulty:2 },
+  { id:38, korean:'모르다',       romanji:'moreuda',         chinese:'不知道',         example:'죄송해요, 잘 몰라요.',          exTrans:'對不起，我不太知道。', category:'動詞',  difficulty:2 },
+  { id:39, korean:'좋아하다',     romanji:'joahada',         chinese:'喜歡',           example:'한국 음식을 좋아해요.',         exTrans:'我喜歡韓國食物。',    category:'動詞',  difficulty:2 },
+  { id:40, korean:'공부하다',     romanji:'gongbuhada',      chinese:'學習',           example:'매일 한국어를 공부해요.',       exTrans:'每天學習韓文。',      category:'動詞',  difficulty:2 },
+];
+
+const GRAMMAR_PATTERNS = [
+  {
+    id: 1,
+    pattern: '~이에요 / ~예요',
+    meaning: '是...（名詞陳述句）',
+    level: 'A1',
+    explanation: '接在名詞後，表示「是...」。名詞末字有收尾音（받침）用「이에요」，無收尾音用「예요」。',
+    examples: [
+      { kr: '저는 학생이에요.', zh: '我是學生。' },
+      { kr: '이건 커피예요.', zh: '這是咖啡。' },
+      { kr: '오늘은 월요일이에요.', zh: '今天是星期一。' },
+      { kr: '제 이름은 민수예요.', zh: '我的名字是民秀。' },
+    ],
+    exercises: [
+      { type: 'fill', prompt: '저는 선생___이에요.', blanks: ['님'], hint: '老師 → 선생님', sentence: '저는 선생_____이에요.' },
+      { type: 'fill', prompt: '이건 사과___요.', blanks: ['예'], hint: '蘋果 → 사과 (無收尾音)', sentence: '이건 사과____요.' },
+    ],
+    reorder: {
+      words: ['저는', '학생이에요', '대학교', '에서'],
+      answer: '저는 대학교에서 학생이에요',
+      translation: '我是大學的學生。'
+    }
+  },
+  {
+    id: 2,
+    pattern: '~에 가다 / 오다',
+    meaning: '去/來某地',
+    level: 'A1',
+    explanation: '助詞「에」接在地點名詞後，表示方向或目的地。「가다」是去，「오다」是來。',
+    examples: [
+      { kr: '학교에 가요.', zh: '去學校。' },
+      { kr: '집에 와요.', zh: '來家裡。' },
+      { kr: '식당에 같이 가요.', zh: '一起去餐廳吧。' },
+      { kr: '내일 한국에 가요.', zh: '明天去韓國。' },
+    ],
+    exercises: [
+      { type: 'fill', prompt: '지금 학교___ 가요.', blanks: ['에'], hint: '方向助詞「에」', sentence: '지금 학교_____ 가요.' },
+    ],
+    reorder: {
+      words: ['에', '같이', '식당', '가요'],
+      answer: '식당에 같이 가요',
+      translation: '一起去餐廳。'
+    }
+  },
+  {
+    id: 3,
+    pattern: '~고 싶다',
+    meaning: '想要做...',
+    level: 'A1',
+    explanation: '동사 語幹（去掉다）加上「고 싶다」，表示說話者的願望「想做某事」。',
+    examples: [
+      { kr: '한국에 가고 싶어요.', zh: '我想去韓國。' },
+      { kr: '떡볶이를 먹고 싶어요.', zh: '我想吃辣炒年糕。' },
+      { kr: '한국어를 잘 하고 싶어요.', zh: '我想說好韓語。' },
+      { kr: '쉬고 싶어요.', zh: '我想休息。' },
+    ],
+    exercises: [
+      { type: 'fill', prompt: '한국에 가___ 싶어요.', blanks: ['고'], hint: '動詞語幹 + 고 싶다', sentence: '한국에 가_____ 싶어요.' },
+    ],
+    reorder: {
+      words: ['싶어요', '먹고', '를', '김치'],
+      answer: '김치를 먹고 싶어요',
+      translation: '我想吃泡菜。'
+    }
+  },
+  {
+    id: 4,
+    pattern: '~을/를 좋아하다',
+    meaning: '喜歡...',
+    level: 'A1',
+    explanation: '목적격 조사「을/를」接在受詞後，表示「喜歡...」。有收尾音用「을」，無收尾音用「를」。',
+    examples: [
+      { kr: '저는 음악을 좋아해요.', zh: '我喜歡音樂。' },
+      { kr: '강아지를 좋아해요.', zh: '喜歡小狗。' },
+      { kr: '한국 드라마를 좋아해요.', zh: '喜歡韓劇。' },
+      { kr: '이 노래를 좋아해요.', zh: '喜歡這首歌。' },
+    ],
+    exercises: [
+      { type: 'fill', prompt: '저는 커피___ 좋아해요.', blanks: ['를'], hint: '커피 無收尾音 → 를', sentence: '저는 커피_____ 좋아해요.' },
+    ],
+    reorder: {
+      words: ['저는', '한국', '음식을', '좋아해요'],
+      answer: '저는 한국 음식을 좋아해요',
+      translation: '我喜歡韓國食物。'
+    }
+  },
+  {
+    id: 5,
+    pattern: '~지 마세요',
+    meaning: '請不要做...',
+    level: 'A2',
+    explanation: '동사 語幹加上「지 마세요」，是禮貌的否定命令式，表示「請不要...」。',
+    examples: [
+      { kr: '걱정하지 마세요.', zh: '請不要擔心。' },
+      { kr: '늦지 마세요.', zh: '請不要遲到。' },
+      { kr: '여기서 담배 피우지 마세요.', zh: '請不要在這裡抽菸。' },
+      { kr: '너무 많이 먹지 마세요.', zh: '請不要吃太多。' },
+    ],
+    exercises: [
+      { type: 'fill', prompt: '걱정하___ 마세요.', blanks: ['지'], hint: '語幹 + 지 마세요', sentence: '걱정하_____ 마세요.' },
+    ],
+    reorder: {
+      words: ['마세요', '지', '걱정하', '너무'],
+      answer: '너무 걱정하지 마세요',
+      translation: '請不要太擔心。'
+    }
+  },
+  {
+    id: 6,
+    pattern: '~(으)ㄹ 거예요',
+    meaning: '打算/將要...',
+    level: 'A2',
+    explanation: '표현 未來時制，表示「打算做某事」或「將會...」。是最常用的韓語未來式。',
+    examples: [
+      { kr: '내일 한국에 갈 거예요.', zh: '明天打算去韓國。' },
+      { kr: '오늘 저녁에 공부할 거예요.', zh: '今晚打算學習。' },
+      { kr: '친구를 만날 거예요.', zh: '打算見朋友。' },
+      { kr: '뭐 먹을 거예요?', zh: '打算吃什麼？' },
+    ],
+    exercises: [
+      { type: 'fill', prompt: '내일 공부___ 거예요.', blanks: ['할'], hint: '공부하다 → 공부할', sentence: '내일 공부_____ 거예요.' },
+    ],
+    reorder: {
+      words: ['거예요', '갈', '한국에', '내일'],
+      answer: '내일 한국에 갈 거예요',
+      translation: '明天打算去韓國。'
+    }
+  },
+];
+
+const DIALOGUES = [
+  {
+    id: 1,
+    title: '咖啡廳點餐',
+    level: 'A1',
+    levelClass: 'level-a1',
+    description: '在咖啡廳用韓語點飲料',
+    icon: '☕',
+    lines: [
+      { speaker: '직원', role: 'left',  icon: '👩',  bg: '#FFF7ED',
+        text: '어서오세요! 무엇을 드릴까요?',
+        translation: '歡迎光臨！請問要點什麼？',
+        words: { '어서오세요':'歡迎光臨', '무엇':'什麼', '드릴까요':'要...嗎（敬語）' } },
+      { speaker: '고객', role: 'right', icon: '😊',  bg: '#E9F4FF',
+        text: '아메리카노 한 잔이랑 케이크 주세요.',
+        translation: '請給我一杯美式咖啡和蛋糕。',
+        words: { '아메리카노':'美式咖啡', '한 잔':'一杯', '이랑':'和', '케이크':'蛋糕', '주세요':'請給我' } },
+      { speaker: '직원', role: 'left',  icon: '👩',  bg: '#FFF7ED',
+        text: '네, 혹시 차갑게 드릴까요, 따뜻하게 드릴까요?',
+        translation: '好的，請問要冷的還是熱的呢？',
+        words: { '혹시':'請問', '차갑게':'冷的', '따뜻하게':'熱的' } },
+      { speaker: '고객', role: 'right', icon: '😊',  bg: '#E9F4FF',
+        text: '차갑게 주세요. 얼마예요?',
+        translation: '請給我冷的。多少錢？',
+        words: { '차갑게':'冷的', '얼마예요':'多少錢' } },
+      { speaker: '직원', role: 'left',  icon: '👩',  bg: '#FFF7ED',
+        text: '총 팔천오백 원이에요.',
+        translation: '總共是8500韓圓。',
+        words: { '총':'總共', '팔천오백':'八千五百', '원':'韓圓', '이에요':'是（...）' } },
+      { speaker: '고객', role: 'right', icon: '😊',  bg: '#E9F4FF',
+        text: '여기요, 카드 돼요?',
+        translation: '不好意思，可以刷卡嗎？',
+        words: { '여기요':'不好意思', '카드':'信用卡', '돼요':'可以嗎' } },
+    ]
+  },
+  {
+    id: 2,
+    title: '問路',
+    level: 'A2',
+    levelClass: 'level-a2',
+    description: '在首爾詢問去地鐵站的路',
+    icon: '🗺️',
+    lines: [
+      { speaker: '여행자', role: 'right', icon: '🧳', bg: '#E9F4FF',
+        text: '저기요, 실례합니다. 지하철역이 어디예요?',
+        translation: '不好意思，打擾一下。請問地鐵站在哪裡？',
+        words: { '저기요':'不好意思', '실례합니다':'打擾了', '지하철역':'地鐵站', '어디예요':'在哪裡' } },
+      { speaker: '시민',   role: 'left',  icon: '🙋', bg: '#F0FDF4',
+        text: '아, 저기 편의점 보이세요? 거기서 오른쪽으로 가면 돼요.',
+        translation: '啊，您看到那邊的便利商店嗎？從那裡向右走就可以了。',
+        words: { '편의점':'便利商店', '오른쪽으로':'向右', '가면 돼요':'走就可以了' } },
+      { speaker: '여행자', role: 'right', icon: '🧳', bg: '#E9F4FF',
+        text: '거기서 멀어요?',
+        translation: '從那裡遠嗎？',
+        words: { '거기서':'從那裡', '멀어요':'遠嗎' } },
+      { speaker: '시민',   role: 'left',  icon: '🙋', bg: '#F0FDF4',
+        text: '아니요, 걸어서 오 분이면 돼요.',
+        translation: '不遠，走路五分鐘就到了。',
+        words: { '걸어서':'走路', '오 분':'五分鐘', '이면 돼요':'就可以了' } },
+      { speaker: '여행자', role: 'right', icon: '🧳', bg: '#E9F4FF',
+        text: '정말요? 감사합니다!',
+        translation: '真的嗎？謝謝您！',
+        words: { '정말요':'真的嗎', '감사합니다':'謝謝' } },
+    ]
+  },
+  {
+    id: 3,
+    title: '購物砍價',
+    level: 'A2',
+    levelClass: 'level-a2',
+    description: '在東大門市場買衣服',
+    icon: '🛍️',
+    lines: [
+      { speaker: '손님', role: 'right', icon: '🛍️', bg: '#E9F4FF',
+        text: '이 티셔츠 얼마예요?',
+        translation: '這件T恤多少錢？',
+        words: { '티셔츠':'T恤', '얼마예요':'多少錢' } },
+      { speaker: '상인', role: 'left',  icon: '🏪', bg: '#FFFBEB',
+        text: '삼만 원이에요.',
+        translation: '三萬韓圓。',
+        words: { '삼만 원':'三萬韓圓' } },
+      { speaker: '손님', role: 'right', icon: '🛍️', bg: '#E9F4FF',
+        text: '너무 비싸요. 깎아 주시면 안 돼요?',
+        translation: '太貴了。可以算便宜一點嗎？',
+        words: { '너무':'太', '비싸요':'貴', '깎아 주시면 안 돼요':'不能算便宜一點嗎' } },
+      { speaker: '상인', role: 'left',  icon: '🏪', bg: '#FFFBEB',
+        text: '그럼, 이만오천 원에 드릴게요.',
+        translation: '那麼，算您兩萬五千韓圓。',
+        words: { '그럼':'那麼', '이만오천 원':'兩萬五千韓圓', '드릴게요':'給您' } },
+      { speaker: '손님', role: 'right', icon: '🛍️', bg: '#E9F4FF',
+        text: '두 개 살게요. 이만 원에 주세요!',
+        translation: '我要買兩件。給我兩萬韓圓！',
+        words: { '두 개':'兩件', '살게요':'要買', '이만 원':'兩萬韓圓' } },
+      { speaker: '상인', role: 'left',  icon: '🏪', bg: '#FFFBEB',
+        text: '아이고, 알겠어요. 감사합니다!',
+        translation: '哎，好吧。謝謝您！',
+        words: { '아이고':'哎呀', '알겠어요':'好的/明白了' } },
+    ]
+  },
+];
+
+// ============================================================
+//  SRS STATE
+// ============================================================
+let srsCards = VOCABULARY.map(v => ({
+  vocabId: v.id,
+  interval: 0,       // days
+  easeFactor: 2.5,
+  repetitions: 0,
+  nextReview: Date.now(),
+  rating: null,       // null=new, 0=again, 1=hard, 2=good
+}));
+
+let playerState = {
+  xp: 0,
+  level: 1,
+  streak: 0,
+  studiedDates: [],   // array of date strings
+  achievements: {},
+  studiedToday: 0,
+  totalReviewed: 0,
+  grammarDone: {},
+  tasksDone: {},
+};
+
+let currentFlashcard = null;
+let sessionQueue = [];
+let sessionIndex = 0;
+let isFlipped = false;
+let currentVocabTab = 'study';
+let currentCategory = 'all';
+let currentGrammar = null;
+let currentDialogue = 0;
+let showTranslation = true;
+let showClickWord = true;
+
+// ============================================================
+//  XP & LEVEL THRESHOLDS
+// ============================================================
+const LEVEL_THRESHOLDS = [0, 100, 250, 500, 900, 1400, 2000, 2800, 3800, 5000];
+const LEVEL_NAMES = ['初學者','韓語小白','詞彙累積中','句子探索者',
+  '對話練習生','日常溝通者','流利邁進中','高級學習者','韓語達人','流利韓語者'];
+const LEVEL_ICONS = ['🌱','🌿','🍀','🌸','🌺','⭐','🌟','💫','🏆','👑'];
+
+const ACHIEVEMENTS = [
+  { id:'first_card',    name:'第一張卡片', desc:'完成第一張單字卡',  icon:'🎴', xp:10 },
+  { id:'streak_3',      name:'三日連勝',   desc:'連續學習3天',       icon:'🔥', xp:30 },
+  { id:'streak_7',      name:'一週無間斷', desc:'連續學習7天',       icon:'💪', xp:100 },
+  { id:'vocab_10',      name:'詞彙新手',   desc:'複習10個單字',      icon:'📝', xp:20 },
+  { id:'vocab_50',      name:'詞彙達人',   desc:'複習50個單字',      icon:'📚', xp:50 },
+  { id:'grammar_hero',  name:'文法英雄',   desc:'完成全部文法練習',  icon:'✍️', xp:80 },
+  { id:'dialogue_fan',  name:'對話迷',     desc:'閱讀全部對話',      icon:'💬', xp:40 },
+  { id:'perfect_day',   name:'完美一天',   desc:'一天複習20張以上',  icon:'🌟', xp:60 },
+];
+
+// ============================================================
+//  UTILS
+// ============================================================
+function todayStr() {
+  return new Date().toISOString().slice(0,10);
+}
+function addXP(amount, label='') {
+  playerState.xp += amount;
+  checkLevelUp();
+  updateNavXP();
+  if (label) showXPPopup(`+${amount} XP`);
+}
+function checkLevelUp() {
+  const prev = playerState.level;
+  for (let i = LEVEL_THRESHOLDS.length - 1; i >= 0; i--) {
+    if (playerState.xp >= LEVEL_THRESHOLDS[i]) {
+      playerState.level = i + 1;
+      break;
+    }
+  }
+  if (playerState.level > prev) {
+    showToast('🎉', `升級！Lv.${playerState.level}`, LEVEL_NAMES[playerState.level-1]);
+    spawnConfetti();
+  }
+}
+function unlockAchievement(id) {
+  if (playerState.achievements[id]) return;
+  const ach = ACHIEVEMENTS.find(a => a.id === id);
+  if (!ach) return;
+  playerState.achievements[id] = Date.now();
+  addXP(ach.xp);
+  showToast('🏆', `成就解鎖！${ach.icon} ${ach.name}`, ach.desc);
+  renderAchievements();
+}
+function checkAchievements() {
+  if (playerState.totalReviewed >= 1) unlockAchievement('first_card');
+  if (playerState.totalReviewed >= 10) unlockAchievement('vocab_10');
+  if (playerState.totalReviewed >= 50) unlockAchievement('vocab_50');
+  if (playerState.streak >= 3) unlockAchievement('streak_3');
+  if (playerState.streak >= 7) unlockAchievement('streak_7');
+  if (playerState.studiedToday >= 20) unlockAchievement('perfect_day');
+  const grammarIds = GRAMMAR_PATTERNS.map(g => g.id);
+  if (grammarIds.every(id => playerState.grammarDone[id])) unlockAchievement('grammar_hero');
+  if (DIALOGUES.every((d,i) => playerState.tasksDone['dial_'+i])) unlockAchievement('dialogue_fan');
+}
+
+function showToast(icon, title, sub) {
+  const el = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastSub').textContent = sub;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function showXPPopup(text) {
+  const el = document.createElement('div');
+  el.className = 'xp-popup';
+  el.textContent = text;
+  el.style.left = (Math.random() * 60 + 20) + '%';
+  el.style.top = (Math.random() * 40 + 30) + '%';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1300);
+}
+
+function spawnConfetti() {
+  const wrap = document.getElementById('confettiWrap');
+  wrap.innerHTML = '';
+  const colors = ['#E84393','#5B6CF9','#FFB347','#22C55E','#EF4444','#a78bfa'];
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `
+      left:${Math.random()*100}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-delay:${Math.random()*1.5}s;
+      animation-duration:${1.5+Math.random()}s;
+      width:${6+Math.random()*8}px; height:${6+Math.random()*8}px;
+    `;
+    wrap.appendChild(p);
+  }
+  setTimeout(() => wrap.innerHTML = '', 4000);
+}
+
+function updateNavStreak() {
+  document.getElementById('navStreak').textContent = `🔥 ${playerState.streak}天`;
+}
+function updateNavXP() {
+  document.getElementById('navXP').textContent = `⭐ ${playerState.xp} XP`;
+}
+function updateStreakLogic() {
+  const td = todayStr();
+  if (!playerState.studiedDates.includes(td)) {
+    playerState.studiedDates.push(td);
+    // Check yesterday
+    const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+    if (playerState.streak === 0 || playerState.studiedDates.includes(yesterday)) {
+      playerState.streak++;
+    } else {
+      playerState.streak = 1;
+    }
+    updateNavStreak();
+    document.getElementById('stat-streak').textContent = playerState.streak;
+  }
+}
+
+// ============================================================
+//  NAVIGATION
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    if (t.textContent.includes(tabNameMap[tab])) t.classList.add('active');
+  });
+  if (tab === 'dashboard') renderDashboard();
+}
+const tabNameMap = { dashboard:'儀表板', vocab:'單字', pronunciation:'發音', grammar:'文法', reading:'聽讀' };
+
+function switchVocabTab(tab) {
+  currentVocabTab = tab;
+  document.getElementById('vocab-study').style.display = tab === 'study' ? 'block' : 'none';
+  document.getElementById('vocab-browse').style.display = tab === 'browse' ? 'block' : 'none';
+  document.querySelectorAll('.tab-sub').forEach((el, i) => {
+    el.classList.toggle('active', (i===0 && tab==='study') || (i===1 && tab==='browse'));
+  });
+  if (tab === 'browse') renderVocabTable();
+}
+
+// ============================================================
+//  DASHBOARD
+// ============================================================
+function renderDashboard() {
+  // XP / Level
+  const lv = playerState.level;
+  const nextThresh = LEVEL_THRESHOLDS[lv] || LEVEL_THRESHOLDS[LEVEL_THRESHOLDS.length-1];
+  const prevThresh = LEVEL_THRESHOLDS[lv-1] || 0;
+  const pct = Math.min(100, Math.round((playerState.xp - prevThresh) / (nextThresh - prevThresh) * 100)) || 0;
+  document.getElementById('dash-level-icon').textContent = LEVEL_ICONS[lv-1];
+  document.getElementById('dash-level-text').textContent = `等級 ${lv} — ${LEVEL_NAMES[lv-1]}`;
+  document.getElementById('dash-xp-label').textContent = `${playerState.xp} / ${nextThresh} XP`;
+  document.getElementById('dash-xp-pct').textContent = pct + '%';
+  document.getElementById('dash-xp-bar').style.width = pct + '%';
+
+  // Stats
+  document.getElementById('stat-streak').textContent = playerState.streak;
+  document.getElementById('stat-vocab').textContent = srsCards.filter(c => c.rating !== null).length;
+  document.getElementById('stat-today').textContent = playerState.studiedToday;
+  document.getElementById('stat-xp').textContent = playerState.xp;
+
+  // Streak grid (last 14 days)
+  const grid = document.getElementById('streakGrid');
+  grid.innerHTML = '';
+  const today = new Date();
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today.getTime() - i * 86400000);
+    const ds = d.toISOString().slice(0,10);
+    const dayN = d.getDate();
+    const el = document.createElement('div');
+    el.className = 'streak-day';
+    if (i === 0) { el.className += ' today'; }
+    else if (playerState.studiedDates.includes(ds)) { el.className += ' done'; }
+    else if (i > 0) { el.className += ' missed'; }
+    el.textContent = dayN;
+    grid.appendChild(el);
+  }
+
+  // Today's tasks
+  const tasks = [
+    { id:'vocab', label:'複習單字 (10張)', icon:'📖', done: playerState.studiedToday >= 5, action: ()=>switchTab('vocab') },
+    { id:'grammar', label:'完成一個文法練習', icon:'✏️', done: Object.keys(playerState.grammarDone).length > 0, action: ()=>switchTab('grammar') },
+    { id:'reading', label:'閱讀一段對話', icon:'🎧', done: Object.keys(playerState.tasksDone).some(k=>k.startsWith('dial')), action: ()=>switchTab('reading') },
+  ];
+  const tc = document.getElementById('todayTasks');
+  tc.innerHTML = '';
+  tasks.forEach(t => {
+    const d = document.createElement('div');
+    d.className = 'today-task' + (t.done ? ' done' : '');
+    d.onclick = t.action;
+    d.innerHTML = `<div class="task-dot"></div>
+      <div style="flex:1">
+        <span style="font-size:14px; font-weight:600">${t.icon} ${t.label}</span>
+      </div>
+      ${t.done ? '<span style="color:var(--success); font-weight:700">✓</span>' : '<span style="color:var(--text-muted); font-size:12px">→</span>'}`;
+    tc.appendChild(d);
+  });
+
+  renderAchievements();
+}
+
+function renderAchievements() {
+  const grid = document.getElementById('achievementGrid');
+  grid.innerHTML = '';
+  ACHIEVEMENTS.forEach(ach => {
+    const unlocked = !!playerState.achievements[ach.id];
+    const el = document.createElement('div');
+    el.className = 'achievement ' + (unlocked ? 'unlocked' : 'locked');
+    el.innerHTML = `<div class="achievement-icon">${ach.icon}</div>
+      <div>
+        <div class="achievement-name">${ach.name}</div>
+        <div class="achievement-desc">${ach.desc}</div>
+        ${unlocked ? '<div style="font-size:11px; color:var(--warning); margin-top:3px; font-weight:700">+'+ach.xp+' XP ✓</div>' : ''}
+      </div>`;
+    grid.appendChild(el);
+  });
+}
+
+// ============================================================
+//  VOCABULARY - SRS
+// ============================================================
+function getDueCards(category='all') {
+  const now = Date.now();
+  return srsCards.filter(c => {
+    if (c.nextReview > now + 60000) return false;
+    const v = VOCABULARY.find(v => v.id === c.vocabId);
+    if (category !== 'all' && v.category !== category) return false;
+    return true;
+  });
+}
+
+function startStudySession() {
+  const due = getDueCards(currentCategory);
+  if (due.length === 0) {
+    // All caught up — show some anyway
+    sessionQueue = [...srsCards]
+      .filter(c => {
+        const v = VOCABULARY.find(v => v.id === c.vocabId);
+        return currentCategory === 'all' || v.category === currentCategory;
+      })
+      .sort((a, b) => a.nextReview - b.nextReview)
+      .slice(0, 10);
+  } else {
+    sessionQueue = due.sort((a, b) => a.nextReview - b.nextReview).slice(0, 20);
+  }
+  sessionIndex = 0;
+  document.getElementById('vocabDoneMsg').style.display = 'none';
+  document.getElementById('flashcardScene').style.display = 'block';
+  document.getElementById('vocabProgressText').style.display = 'block';
+  showCard();
+  updateDueCount();
+}
+
+function showCard() {
+  if (sessionIndex >= sessionQueue.length) {
+    // Done
+    document.getElementById('flashcardScene').style.display = 'none';
+    document.getElementById('ratingButtons').style.display = 'none';
+    document.getElementById('vocabDoneMsg').style.display = 'block';
+    return;
+  }
+  const srs = sessionQueue[sessionIndex];
+  const v = VOCABULARY.find(v => v.id === srs.vocabId);
+  currentFlashcard = srs;
+  isFlipped = false;
+
+  const card = document.getElementById('flashcard');
+  card.classList.remove('flipped');
+
+  document.getElementById('cardKorean').textContent = v.korean;
+  document.getElementById('cardRomanji').textContent = v.romanji;
+  document.getElementById('cardCategory').textContent = v.category;
+  document.getElementById('cardChinese').textContent = v.chinese;
+  document.getElementById('cardExampleKr').textContent = v.example;
+  document.getElementById('cardExampleZh').textContent = v.exTrans;
+
+  document.getElementById('ratingButtons').style.display = 'none';
+
+  const total = sessionQueue.length;
+  const pct = Math.round(sessionIndex / total * 100);
+  document.getElementById('vocabProgressBar').style.width = pct + '%';
+  document.getElementById('vocabCounter').textContent = `${sessionIndex + 1} / ${total}`;
+}
+
+function flipCard() {
+  if (!currentFlashcard) return;
+  isFlipped = !isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', isFlipped);
+  if (isFlipped) {
+    document.getElementById('ratingButtons').style.display = 'flex';
+    speakKorean(VOCABULARY.find(v => v.id === currentFlashcard.vocabId).korean);
+  }
+}
+
+function rateCard(rating) {
+  if (!currentFlashcard) return;
+  const srs = currentFlashcard;
+  srs.rating = rating;
+
+  // SM-2 simplified
+  if (rating === 0) {
+    srs.repetitions = 0;
+    srs.interval = 0;
+    srs.nextReview = Date.now() + 60 * 1000; // 1 min
+  } else if (rating === 1) {
+    srs.interval = Math.max(1, srs.interval);
+    srs.nextReview = Date.now() + srs.interval * 86400000;
+    srs.easeFactor = Math.max(1.3, srs.easeFactor - 0.15);
+  } else {
+    srs.repetitions++;
+    if (srs.repetitions === 1) srs.interval = 1;
+    else if (srs.repetitions === 2) srs.interval = 3;
+    else srs.interval = Math.round(srs.interval * srs.easeFactor);
+    srs.nextReview = Date.now() + srs.interval * 86400000;
+    srs.easeFactor = Math.min(3.0, srs.easeFactor + 0.1);
+  }
+
+  playerState.totalReviewed++;
+  playerState.studiedToday++;
+  addXP(rating === 2 ? 5 : rating === 1 ? 2 : 1, 'card');
+  updateStreakLogic();
+  checkAchievements();
+
+  // Update stats display
+  document.getElementById('stat-today').textContent = playerState.studiedToday;
+  document.getElementById('stat-vocab').textContent = srsCards.filter(c => c.rating !== null).length;
+
+  sessionIndex++;
+  showCard();
+  updateDueCount();
+}
+
+function updateDueCount() {
+  document.getElementById('dueCount').textContent = getDueCards(currentCategory).length;
+}
+
+function initCategoryFilters() {
+  const categories = ['all', ...new Set(VOCABULARY.map(v => v.category))];
+  const container = document.getElementById('categoryFilters');
+  container.innerHTML = '';
+  categories.forEach(cat => {
+    const btn = document.createElement('div');
+    btn.className = 'filter-pill' + (cat === currentCategory ? ' active' : '');
+    btn.textContent = cat === 'all' ? '全部' : cat;
+    btn.onclick = () => {
+      currentCategory = cat;
+      document.querySelectorAll('#categoryFilters .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      startStudySession();
+    };
+    container.appendChild(btn);
+  });
+  // Same for browse
+  const bc = document.getElementById('browseFilters');
+  bc.innerHTML = '';
+  categories.forEach(cat => {
+    const btn = document.createElement('div');
+    btn.className = 'filter-pill' + (cat === currentCategory ? ' active' : '');
+    btn.textContent = cat === 'all' ? '全部' : cat;
+    btn.onclick = () => {
+      currentCategory = cat;
+      document.querySelectorAll('#browseFilters .filter-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderVocabTable();
+    };
+    bc.appendChild(btn);
+  });
+}
+
+function renderVocabTable() {
+  const searchVal = (document.getElementById('vocabSearch')?.value || '').toLowerCase();
+  const tbody = document.getElementById('vocabTableBody');
+  tbody.innerHTML = '';
+  const filtered = VOCABULARY.filter(v => {
+    const matchCat = currentCategory === 'all' || v.category === currentCategory;
+    const matchSearch = !searchVal || v.korean.includes(searchVal) || v.chinese.includes(searchVal) || v.romanji.includes(searchVal);
+    return matchCat && matchSearch;
+  });
+  filtered.forEach(v => {
+    const srs = srsCards.find(s => s.vocabId === v.id);
+    let masteryClass, masteryLabel;
+    if (srs.rating === null) { masteryClass='mastery-new'; masteryLabel='新單字'; }
+    else if (srs.rating === 2 && srs.repetitions >= 2) { masteryClass='mastery-known'; masteryLabel='已掌握'; }
+    else if (srs.rating === 1) { masteryClass='mastery-fuzzy'; masteryLabel='模糊'; }
+    else { masteryClass='mastery-unknown'; masteryLabel='再練習'; }
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-size:18px; font-weight:700">${v.korean}</td>
+      <td style="color:var(--text-muted); font-size:13px">${v.romanji}</td>
+      <td style="font-weight:600">${v.chinese}</td>
+      <td><span class="filter-pill" style="font-size:11px; padding:3px 8px; border-color:transparent; background:#F3F4F6">${v.category}</span></td>
+      <td><span class="mastery-dot ${masteryClass}" style="margin-right:6px"></span>${masteryLabel}</td>
+      <td><button class="btn btn-sm btn-outline" onclick="speakKorean('${v.korean.replace(/'/g,"\\'")}')">🔊</button></td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterVocabList() { renderVocabTable(); }
+
+// ============================================================
+//  PRONUNCIATION
+// ============================================================
+function speakKorean(text) {
+  if (!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.lang = 'ko-KR';
+  utt.rate = 0.85;
+  window.speechSynthesis.speak(utt);
+}
+
+function speakInput() {
+  const val = document.getElementById('pronInput').value.trim();
+  if (val) speakKorean(val);
+}
+
+function renderPronunciationSection() {
+  const categories = [...new Set(VOCABULARY.map(v => v.category))];
+  const container = document.getElementById('pronSections');
+  container.innerHTML = '';
+  categories.forEach(cat => {
+    const words = VOCABULARY.filter(v => v.category === cat);
+    const title = document.createElement('div');
+    title.className = 'pron-section-title';
+    title.textContent = cat;
+    container.appendChild(title);
+    const grid = document.createElement('div');
+    grid.className = 'pronunciation-grid';
+    words.forEach(v => {
+      const card = document.createElement('div');
+      card.className = 'pron-card';
+      card.id = 'pron-' + v.id;
+      card.innerHTML = `
+        <div class="pron-korean">${v.korean}</div>
+        <div class="pron-romanji">${v.romanji}</div>
+        <div class="pron-chinese">${v.chinese}</div>
+        <div class="pron-play-btn">
+          <span id="pron-wave-${v.id}" style="display:none" class="sound-wave">
+            ${[1,2,3,4,5].map(i=>`<div class="sound-bar" style="animation-delay:${i*0.08}s"></div>`).join('')}
+          </span>
+          <span id="pron-lbl-${v.id}">▶ 點擊播放</span>
+        </div>
+      `;
+      card.onclick = () => {
+        document.querySelectorAll('.pron-card').forEach(c => c.classList.remove('playing'));
+        document.querySelectorAll('[id^=pron-wave]').forEach(w => w.style.display='none');
+        document.querySelectorAll('[id^=pron-lbl]').forEach(l => l.textContent='▶ 點擊播放');
+        card.classList.add('playing');
+        document.getElementById('pron-wave-'+v.id).style.display = 'flex';
+        document.getElementById('pron-lbl-'+v.id).textContent = '播放中...';
+        speakKorean(v.korean);
+        setTimeout(() => {
+          card.classList.remove('playing');
+          document.getElementById('pron-wave-'+v.id).style.display = 'none';
+          document.getElementById('pron-lbl-'+v.id).textContent = '▶ 點擊播放';
+        }, 2000);
+        addXP(1);
+      };
+      grid.appendChild(card);
+    });
+    container.appendChild(grid);
+  });
+}
+
+// ============================================================
+//  GRAMMAR
+// ============================================================
+function renderGrammarList() {
+  const list = document.getElementById('grammarPatternList');
+  list.innerHTML = '';
+  GRAMMAR_PATTERNS.forEach(p => {
+    const done = !!playerState.grammarDone[p.id];
+    const btn = document.createElement('div');
+    btn.className = 'grammar-pattern-btn' + (currentGrammar?.id === p.id ? ' active' : '');
+    btn.innerHTML = `
+      <div>
+        <div class="pattern-tag">${p.pattern}</div>
+        <div class="pattern-meaning">${p.meaning}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px">
+        ${done ? '<span style="color:var(--success); font-size:18px">✓</span>' : ''}
+        <span class="pattern-badge">${p.level}</span>
+      </div>
+    `;
+    btn.onclick = () => selectGrammar(p);
+    list.appendChild(btn);
+  });
+}
+
+function selectGrammar(pattern) {
+  currentGrammar = pattern;
+  renderGrammarList();
+  const detail = document.getElementById('grammarDetail');
+  detail.innerHTML = `
+    <div class="grammar-explain">
+      <div style="font-size:20px; font-weight:800; color:var(--secondary); margin-bottom:8px">${pattern.pattern}</div>
+      <div style="font-size:15px; font-weight:600; margin-bottom:8px">${pattern.meaning}</div>
+      <div style="font-size:14px; line-height:1.7; color:var(--text)">${pattern.explanation}</div>
+    </div>
+
+    <div style="font-size:14px; font-weight:700; margin-bottom:8px; color:var(--text-muted)">📌 例句</div>
+    <div class="grammar-examples">
+      ${pattern.examples.map(ex => `
+        <div class="grammar-ex-item">
+          <div>
+            <div class="grammar-ex-kr">${ex.kr}</div>
+            <div class="grammar-ex-zh">${ex.zh}</div>
+          </div>
+          <button onclick="speakKorean('${ex.kr.replace(/'/g,"\\'")}'); addXP(1)" class="btn btn-sm btn-outline">🔊</button>
+        </div>
+      `).join('')}
+    </div>
+
+    <div id="grammar-exercises"></div>
+  `;
+  renderGrammarExercises(pattern);
+}
+
+function renderGrammarExercises(pattern) {
+  const container = document.getElementById('grammar-exercises');
+  if (!container) return;
+
+  // Fill-in-blank exercise
+  const ex = pattern.exercises[0];
+  let inputId = 'fillInput_' + pattern.id;
+  container.innerHTML = `
+    <div class="exercise-box" style="margin-bottom:16px">
+      <div class="exercise-title">✏️ 填空練習</div>
+      <div class="exercise-sentence">${ex.prompt.replace('___', `<input class="fill-input" id="${inputId}" placeholder="?" maxlength="6" style="width:80px">`)}</div>
+      <div class="exercise-hint">💡 提示：${ex.hint}</div>
+      <div style="display:flex; gap:10px">
+        <button class="btn btn-primary" onclick="checkFill('${inputId}', '${ex.blanks[0]}', ${pattern.id})">確認答案</button>
+        <button class="btn btn-outline" onclick="revealFill('${inputId}', '${ex.blanks[0]}')">顯示答案</button>
+      </div>
+      <div class="exercise-feedback" id="fill-feedback-${pattern.id}"></div>
+    </div>
+
+    <div class="exercise-box">
+      <div class="exercise-title">🔀 句子重組</div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:12px">將以下單詞排列成正確的句子：</div>
+      <div id="reorder-source-${pattern.id}" class="reorder-container">
+        ${shuffle([...pattern.reorder.words]).map((w,i) =>
+          `<div class="reorder-word" draggable="true" data-word="${w}"
+            ondragstart="dragStart(event)" ondragend="dragEnd(event)"
+            onclick="moveWordToAnswer(this, ${pattern.id})">${w}</div>`
+        ).join('')}
+      </div>
+      <div style="font-size:13px; color:var(--text-muted); margin-bottom:6px">你的答案（點擊單詞加入）：</div>
+      <div id="reorder-answer-${pattern.id}" class="reorder-answer-zone"
+        ondragover="event.preventDefault()" ondrop="dropToAnswer(event, ${pattern.id})">
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="checkReorder(${pattern.id}, '${pattern.reorder.answer}')">確認句子</button>
+        <button class="btn btn-outline" onclick="resetReorder(${pattern.id})">重置</button>
+      </div>
+      <div class="exercise-feedback" id="reorder-feedback-${pattern.id}"></div>
+    </div>
+  `;
+}
+
+function checkFill(inputId, answer, patternId) {
+  const input = document.getElementById(inputId);
+  const val = input.value.trim();
+  const fb = document.getElementById('fill-feedback-' + patternId);
+  if (val === answer) {
+    input.classList.add('correct'); input.classList.remove('wrong');
+    fb.className = 'exercise-feedback show correct';
+    fb.textContent = '✅ 正確！做得好！';
+    addXP(10, '文法');
+    playerState.grammarDone[patternId] = true;
+    renderGrammarList();
+    checkAchievements();
+    showToast('✏️', '文法答對！', '+10 XP');
+  } else {
+    input.classList.add('wrong'); input.classList.remove('correct');
+    fb.className = 'exercise-feedback show wrong';
+    fb.textContent = `❌ 再試試看！正確答案：「${answer}」`;
+    addXP(1);
+  }
+}
+function revealFill(inputId, answer) {
+  document.getElementById(inputId).value = answer;
+  document.getElementById(inputId).classList.add('correct');
+}
+
+// Drag and drop / click for reorder
+let dragWord = null;
+function dragStart(e) {
+  dragWord = e.target;
+  e.target.classList.add('dragging');
+}
+function dragEnd(e) { e.target.classList.remove('dragging'); }
+function dropToAnswer(e, pid) {
+  e.preventDefault();
+  if (dragWord) {
+    document.getElementById('reorder-answer-' + pid).appendChild(dragWord);
+    dragWord = null;
+  }
+}
+function moveWordToAnswer(el, pid) {
+  const source = document.getElementById('reorder-source-' + pid);
+  const answer = document.getElementById('reorder-answer-' + pid);
+  if (el.parentElement === source) {
+    answer.appendChild(el);
+  } else {
+    source.appendChild(el);
+  }
+}
+
+function checkReorder(pid, correctAnswer) {
+  const zone = document.getElementById('reorder-answer-' + pid);
+  const words = [...zone.querySelectorAll('.reorder-word')].map(w => w.dataset.word);
+  const userAnswer = words.join(' ');
+  const fb = document.getElementById('reorder-feedback-' + pid);
+  if (userAnswer === correctAnswer) {
+    fb.className = 'exercise-feedback show correct';
+    fb.textContent = '✅ 句子正確！太棒了！';
+    const pat = GRAMMAR_PATTERNS.find(p => p.id === pid);
+    fb.textContent += ` 意思：${pat?.reorder?.translation || ''}`;
+    addXP(15, '重組');
+    playerState.grammarDone[pid] = true;
+    renderGrammarList();
+    checkAchievements();
+    showToast('🔀', '句子重組成功！', '+15 XP');
+  } else {
+    fb.className = 'exercise-feedback show wrong';
+    fb.textContent = `❌ 不太對。正確：「${correctAnswer}」`;
+    addXP(2);
+  }
+}
+
+function resetReorder(pid) {
+  const source = document.getElementById('reorder-source-' + pid);
+  const answer = document.getElementById('reorder-answer-' + pid);
+  [...answer.querySelectorAll('.reorder-word')].forEach(w => source.appendChild(w));
+  const fb = document.getElementById('reorder-feedback-' + pid);
+  if (fb) { fb.className = 'exercise-feedback'; }
+}
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// ============================================================
+//  DIALOGUES
+// ============================================================
+function renderDialogueSelector() {
+  const sel = document.getElementById('dialogueSelector');
+  sel.innerHTML = '';
+  DIALOGUES.forEach((d, i) => {
+    const btn = document.createElement('div');
+    btn.className = 'dialogue-card-btn' + (i === currentDialogue ? ' active' : '');
+    btn.innerHTML = `
+      <span class="dialogue-level ${d.levelClass}">${d.level}</span>
+      <div class="dialogue-card-title">${d.icon} ${d.title}</div>
+      <div class="dialogue-card-desc">${d.description}</div>
+    `;
+    btn.onclick = () => {
+      currentDialogue = i;
+      renderDialogueSelector();
+      renderDialogueLines();
+      playerState.tasksDone['dial_'+i] = true;
+      checkAchievements();
+      addXP(5);
+    };
+    sel.appendChild(btn);
+  });
+}
+
+function renderDialogueLines() {
+  const dialogue = DIALOGUES[currentDialogue];
+  const container = document.getElementById('dialogueLines');
+  container.innerHTML = '';
+  dialogue.lines.forEach((line, li) => {
+    const div = document.createElement('div');
+    div.className = 'dialogue-line ' + line.role;
+    const avatarBg = line.role === 'right' ? 'var(--secondary)' : '#F3F4F6';
+    const avatarColor = line.role === 'right' ? 'white' : 'var(--text)';
+    div.innerHTML = `
+      <div class="speaker-avatar" style="background:${avatarBg}; color:${avatarColor}">${line.icon}</div>
+      <div>
+        <div class="bubble-speaker">${line.speaker}</div>
+        <div class="dialogue-bubble">
+          <div class="bubble-text" id="bubble-${li}">
+            ${renderClickableText(line.text, line.words, line.role)}
+          </div>
+          <div class="bubble-translation" id="trans-${li}" style="${showTranslation?'':'display:none'}">${line.translation}</div>
+        </div>
+        <button class="play-line-btn" onclick="speakKorean('${line.text.replace(/'/g,"\\'")}'); addXP(1)">🔊</button>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function renderClickableText(text, words, role) {
+  if (!showClickWord) return text;
+  const textColor = role === 'right' ? 'rgba(255,255,255,0.85)' : 'inherit';
+  const hoverBg = role === 'right' ? 'rgba(255,255,255,0.25)' : 'rgba(232,67,147,0.15)';
+  let result = text;
+  if (words) {
+    const sortedWords = Object.keys(words).sort((a,b) => b.length - a.length);
+    sortedWords.forEach(w => {
+      const esc = w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+      result = result.replace(new RegExp(esc, 'g'),
+        `<span class="clickable-word" style="color:${textColor}"
+          onmouseenter="showWordTip(event,'${w.replace(/'/g,"\\'")}','${(words[w]||'').replace(/'/g,"\\'")}',true)"
+          onmouseleave="showWordTip(event,'','',false)">${w}</span>`
+      );
+    });
+  }
+  return result;
+}
+
+function showWordTip(e, kr, zh, show) {
+  const tip = document.getElementById('wordTooltip');
+  if (!show || !showClickWord) { tip.classList.remove('show'); return; }
+  document.getElementById('tooltipKr').textContent = kr;
+  document.getElementById('tooltipZh').textContent = zh;
+  tip.classList.add('show');
+  tip.style.left = (e.clientX + 12) + 'px';
+  tip.style.top = (e.clientY - 36) + 'px';
+}
+
+function toggleTranslation() {
+  showTranslation = !showTranslation;
+  const btn = document.getElementById('btnTrans');
+  btn.classList.toggle('on', showTranslation);
+  btn.textContent = showTranslation ? '📝 顯示中文' : '📝 隱藏中文';
+  document.querySelectorAll('[id^=trans-]').forEach(el => {
+    el.style.display = showTranslation ? '' : 'none';
+  });
+}
+
+function toggleClickWord() {
+  showClickWord = !showClickWord;
+  const btn = document.getElementById('btnClickWord');
+  btn.classList.toggle('on', showClickWord);
+  btn.textContent = showClickWord ? '👆 點詞翻譯' : '👆 點詞翻譯(關)';
+  renderDialogueLines();
+}
+
+function playFullDialogue() {
+  const dialogue = DIALOGUES[currentDialogue];
+  let i = 0;
+  function playNext() {
+    if (i >= dialogue.lines.length) return;
+    speakKorean(dialogue.lines[i].text);
+    i++;
+    setTimeout(playNext, 2500);
+  }
+  playNext();
+  addXP(5);
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+function init() {
+  updateNavStreak();
+  updateNavXP();
+  renderDashboard();
+  initCategoryFilters();
+  startStudySession();
+  renderPronunciationSection();
+  renderGrammarList();
+  renderDialogueSelector();
+  renderDialogueLines();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
